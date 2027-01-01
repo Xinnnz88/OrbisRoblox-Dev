@@ -1,26 +1,28 @@
 name: OrbisRoblox PS4 Build
-
 on:
   workflow_dispatch:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
-
 jobs:
   ps4-build:
     runs-on: ubuntu-22.04
+    container: ubuntu:20.04
     steps:
-      - name: Checkout Source
-        uses: actions/checkout@v4
-
-      - name: Build with OpenOrbis Toolchain
+      - uses: actions/checkout@v4
+      - name: Install tools
         run: |
-          docker run --rm --user root -v "$GITHUB_WORKSPACE:/workspace" -w /workspace \
-            openorbisofficial/toolchain:latest bash scripts/build-ps4.sh
-
-      - name: Upload PKG
-        uses: actions/upload-artifact@v4
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y curl ca-certificates clang-12 lld-12 libicu66 libssl1.1
+      - name: Build PKG
+        shell: bash
+        run: |
+          mkdir -p /tmp/oo
+          curl -fL https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/v0.5.4.tar.gz | tar -xz -C /tmp/oo
+          export OO_PS4_TOOLCHAIN="$(dirname "$(find /tmp/oo -name link.x -print -quit)")"
+          export PATH="/usr/lib/llvm-12/bin:$PATH"
+          ls "$OO_PS4_TOOLCHAIN/bin/linux"
+          bash scripts/build-ps4.sh
+      - uses: actions/upload-artifact@v4
         with:
           name: OrbisRoblox-PS4-Build
           path: dist/

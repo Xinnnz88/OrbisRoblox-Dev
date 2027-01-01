@@ -3,7 +3,7 @@
 #include <cstdarg>
 #include <cstdio>
 #include <orbis/libkernel.h>
-extern "C" int sceKernelDebugOutText(int channel, const char* text);
+extern "C" int oo_debug_out(int, const char*) __asm__("sceKernelDebugOutText");
 
 namespace orbisroblox::log {
 namespace {
@@ -25,7 +25,7 @@ void info(const char* fmt, ...) {
 
     char line[1024];
     std::snprintf(line, sizeof(line), "[OrbisRoblox] %s\n", message);
-    sceKernelDebugOutText(0, line);
+    oo_debug_out(0, line);
     if (file) {
         std::fputs(line, file);
         std::fflush(file);  // keep the last lines if the app crashes
