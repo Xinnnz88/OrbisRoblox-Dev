@@ -1,28 +1,60 @@
 
-name: OrbisRoblox PS4 Toolchain
+name: OrbisRoblox PS4 Build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
 
 jobs:
-  check-toolchain:
+  ps4-build:
     runs-on: ubuntu-22.04
 
     steps:
-      - name: Checkout source
+      - name: Checkout Source
         uses: actions/checkout@v4
 
-      - name: Check OpenOrbis Toolchain
+      - name: Build with OpenOrbis Toolchain
         run: |
           docker run --rm \
             -v "$GITHUB_WORKSPACE:/workspace" \
             -w /workspace \
             openorbisofficial/toolchain:latest \
             bash -lc '
-              echo "Checking OpenOrbis SDK"
-              echo "SDK path: $OO_PS4_TOOLCHAIN"
-              command -v clang
-              clang --version
+              set -e
+
+              echo "Checking OpenOrbis SDK..."
+              echo "SDK: $OO_PS4_TOOLCHAIN"
+
               test -d "$OO_PS4_TOOLCHAIN"
-              echo "Toolchain check passed"
+              command -v clang
+              command -v clang++
+
+              echo "Checking PS4 compiler target..."
+              clang++ --target=x86_64-scei-ps4 -v
+
+              echo "Configuring CMake..."
+              cmake -S . -B build-ps4 \
+                -DCMAKE_BUILD_TYPE=Release \
+                -DCMAKE_CXX_COMPILER=clang++ \
+                -DCMAKE_CXX_FLAGS="--target=x86_64-scei-ps4 -fPIC -DPS4" \
+                -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
+                -DORBISROBLOX_BUILD_TESTS=OFF
+
+              echo "Building OrbisRoblox..."
+              cmake --build build-ps4 --parallel 2
+
+              echo "Build completed."
             '
+
+      - name: Upload Build Files
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrbisRoblox-PS4-Build
+          path: build-ps4/
+          if-no-files-found: error
