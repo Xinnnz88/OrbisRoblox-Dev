@@ -56,3 +56,8 @@ Android x86-64 native libraries target Android's Bionic libc and Android APIs.
 PS4 homebrew targets Orbis OS (FreeBSD-derived). Matching x86-64 CPU architecture
 does not make those binaries directly compatible. A substantial compatibility
 layer is required; a full Roblox runtime is a long-term research project.
+
+## PS4 build (stage 1, untested on hardware)
+
+Run the "OrbisRoblox PS4 Build" workflow, or `scripts/build-ps4.sh` with
+`OO_PS4_TOOLCHAIN` set. Output goes to `dist/`.

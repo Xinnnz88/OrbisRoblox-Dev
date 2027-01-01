@@ -1,6 +1,7 @@
 #include "orbisroblox/telemetry.hpp"
 #include "orbisroblox/frame_pacing.hpp"
 #include "orbisroblox/audio_monitor.hpp"
+#undef NDEBUG  // Release builds must still run the asserts
 #include <cassert>
 
 int main() {
