@@ -16,7 +16,7 @@ jobs:
 
       - name: Build with OpenOrbis Toolchain
         run: |
-          docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace \
+          docker run --rm --user root -v "$GITHUB_WORKSPACE:/workspace" -w /workspace \
             openorbisofficial/toolchain:latest bash scripts/build-ps4.sh
 
       - name: Upload PKG
