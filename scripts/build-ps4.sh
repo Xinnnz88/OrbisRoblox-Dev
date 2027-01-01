@@ -16,7 +16,7 @@ OUT="$ROOT/build-ps4"
 rm -rf "$OUT" "$ROOT/dist"
 mkdir -p "$OUT/obj" "$OUT/sce_sys/about" "$OUT/sce_module" "$ROOT/dist"
 
-CXXFLAGS=(--target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -std=c++20
+CXXFLAGS=(--target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -std=gnu++20 -D_BSD_SOURCE
     -O2 -Wall -Wextra -isysroot "$OO"
     -isystem "$OO/include/c++/v1" -isystem "$OO/include"
     -I"$ROOT/include" -I"$ROOT/platform/orbis")
