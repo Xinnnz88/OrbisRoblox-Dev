@@ -12,8 +12,17 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Run OpenOrbis Toolchain
-        uses: OpenOrbis/toolchain-action@main
-        with:
-          version: v0.5.1
-          command: clang --version
+      - name: Check OpenOrbis Toolchain
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            openorbisofficial/toolchain:latest \
+            bash -lc '
+              echo "Checking OpenOrbis SDK"
+              echo "SDK path: $OO_PS4_TOOLCHAIN"
+              command -v clang
+              clang --version
+              test -d "$OO_PS4_TOOLCHAIN"
+              echo "Toolchain check passed"
+            '
