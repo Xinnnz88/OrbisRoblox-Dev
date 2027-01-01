@@ -6,6 +6,7 @@ ROOT="$PWD"
 : "${OO_PS4_TOOLCHAIN:?set OO_PS4_TOOLCHAIN to the OpenOrbis SDK directory}"
 OO="$OO_PS4_TOOLCHAIN"
 BIN="$OO/bin/linux"
+tool() { command -v "$1" || find "$OO" /usr /opt -type f -name "$1*" -perm -u+x -print -quit | grep . || { echo "Tool $1 tidak ditemukan" >&2; ls -R "$OO/bin" >&2; return 1; }; }
 export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
 
 TITLE="OrbisRoblox Stage 1"
@@ -33,7 +34,7 @@ ld.lld -m elf_x86_64 -pie --eh-frame-hdr --script "$OO/link.x" -L"$OO/lib" \
     "$OO/lib/crt1.o" "${OBJS[@]}" -lc -lkernel -lc++ -o "$OUT/orbisroblox.elf"
 
 cd "$OUT"
-"$BIN/create-fself" -in=orbisroblox.elf -out=orbisroblox.oelf \
+"$(tool create-fself)" -in=orbisroblox.elf -out=orbisroblox.oelf \
     --eboot eboot.bin --paid 0x3800000000000011
 
 # Runtime modules required inside the PKG, taken from the SDK samples.
@@ -49,8 +50,8 @@ copy_from_sdk libSceFios2.prx sce_module/libSceFios2.prx
 copy_from_sdk icon0.png sce_sys/icon0.png
 
 SFO=sce_sys/param.sfo
-"$BIN/PkgTool.Core" sfo_new "$SFO"
-set_sfo() { "$BIN/PkgTool.Core" sfo_setentry "$SFO" "$1" --type "$2" --maxsize "$3" --value "$4"; }
+"$(tool PkgTool.Core)" sfo_new "$SFO"
+set_sfo() { "$(tool PkgTool.Core)" sfo_setentry "$SFO" "$1" --type "$2" --maxsize "$3" --value "$4"; }
 set_sfo APP_TYPE Integer 4 1
 set_sfo APP_VER Utf8 8 "01.00"
 set_sfo ATTRIBUTE Integer 4 0
@@ -62,9 +63,9 @@ set_sfo TITLE Utf8 128 "$TITLE"
 set_sfo TITLE_ID Utf8 12 "$TITLE_ID"
 set_sfo VERSION Utf8 8 "01.00"
 
-"$BIN/create-gp4" -out pkg.gp4 --content-id="$CONTENT_ID" --files \
+"$(tool create-gp4)" -out pkg.gp4 --content-id="$CONTENT_ID" --files \
     "eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png sce_module/libc.prx sce_module/libSceFios2.prx"
-"$BIN/PkgTool.Core" pkg_build pkg.gp4 "$ROOT/dist"
+"$(tool PkgTool.Core)" pkg_build pkg.gp4 "$ROOT/dist"
 
 cp eboot.bin "$ROOT/dist/"
 echo "Done:"; ls -l "$ROOT/dist"
