@@ -3,23 +3,17 @@ name: OrbisRoblox PS4 Toolchain
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 
 jobs:
   check-toolchain:
     runs-on: ubuntu-22.04
 
     steps:
-      - name: Checkout OrbisRoblox
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Prepare OpenOrbis Toolchain
+      - name: Run OpenOrbis Toolchain
         uses: OpenOrbis/toolchain-action@main
         with:
           version: v0.5.1
-          command: |
-            echo "Checking OpenOrbis Toolchain"
-            echo "SDK: $OO_PS4_TOOLCHAIN"
-            clang --version
-            ls "$OO_PS4_TOOLCHAIN"
+          command: clang --version
