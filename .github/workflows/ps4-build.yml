@@ -16,9 +16,15 @@ jobs:
       - name: Build PKG
         shell: bash
         run: |
+          curl -fsSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/tags/v0.5.4 -o /tmp/rel.json
+          grep -o 'https://github.com/[^"]*/releases/download/[^"]*' /tmp/rel.json | tee /tmp/urls.txt
+          URL="$(grep '\.tar\.gz$' /tmp/urls.txt | grep -vi mac | head -n1)"
           mkdir -p /tmp/oo
-          curl -fL https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/v0.5.4.tar.gz | tar -xz -C /tmp/oo
-          export OO_PS4_TOOLCHAIN="$(dirname "$(find /tmp/oo -name link.x -print -quit)")"
+          curl -fL "$URL" | tar -xz -C /tmp/oo
+          find /tmp/oo -name '*.tar.gz' -exec tar -xzf {} -C /tmp/oo \;
+          LINK="$(find /tmp/oo -name link.x -print -quit)"
+          if [ -z "$LINK" ]; then echo "error: link.x tidak ada"; find /tmp/oo -maxdepth 3; exit 1; fi
+          export OO_PS4_TOOLCHAIN="$(dirname "$LINK")"
           export PATH="/usr/lib/llvm-12/bin:$PATH"
           ls "$OO_PS4_TOOLCHAIN/bin/linux"
           bash scripts/build-ps4.sh
