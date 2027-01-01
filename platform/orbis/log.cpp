@@ -3,6 +3,7 @@
 #include <cstdarg>
 #include <cstdio>
 #include <orbis/libkernel.h>
+extern "C" int sceKernelDebugOutText(int channel, const char* text);
 
 namespace orbisroblox::log {
 namespace {
